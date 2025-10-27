@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import { onAddNewEvent, onSetActiveEvent, onUpdateEvent } from "../store/calendar/calendarSlice";
+import { onAddNewEvent, onDeleteEvent, onSetActiveEvent, onUpdateEvent } from "../store/calendar/calendarSlice";
 
 export const useCalendarStore = () => {
     const dispatch = useDispatch();
@@ -29,13 +29,19 @@ export const useCalendarStore = () => {
         }
     }
 
+    const startDeletingEvent = () => {
+        dispatch(onDeleteEvent());
+    }
+
     return {
         // Props
         events,
         activeEvent,
+        hasEventSelected: !!activeEvent, // Si es null devuelve false, si es un objeto devuelve true.
 
         // Methods
         setActiveEvent,
         startSavingEvent,
+        startDeletingEvent,
     };
 }
