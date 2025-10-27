@@ -1,9 +1,15 @@
-import { addHours } from 'date-fns';
-import { useState } from 'react';
-
+import { addHours, differenceInSeconds } from 'date-fns';
+import { useMemo, useState } from 'react';
 import Modal from 'react-modal';
-import DatePicker from "react-datepicker";
+import DatePicker, { registerLocale } from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import es from 'date-fns/locale/es';
+import Swal from 'sweetalert2';
+import 'sweetalert2/dist/sweetalert2.min.css';
+
+import { useUiStore } from '../../hooks';
+
+registerLocale('es', es);
 
 const customStyles = {
     content: {
@@ -19,13 +25,27 @@ const customStyles = {
 Modal.setAppElement('#root');
 
 export const CalendarModal = () => {
-    const [isOpen, setIsOpen] = useState(true);
+    const { isDateModalOpen, closeDateModal } = useUiStore();
+
+    const [formSubmitted, setFormSubmitted] = useState(false);
+
     const [formValues, setFormValues] = useState({
         title: 'Jesus',
         notes: 'Martin',
         start: new Date(),
         end: addHours(new Date(), 2),
     });
+
+    // Validador para el titulo
+    const titleClass = useMemo(() => {
+        if (!formSubmitted) return '';
+
+        return (formValues.title.length > 0)
+            ? ''
+            : 'is-invalid';
+
+
+    }, [formValues.title, formSubmitted])
 
     const onInputChanged = ({ target }) => {
         setFormValues({
@@ -42,12 +62,35 @@ export const CalendarModal = () => {
     }
 
     const onCloseModal = () => {
-        setIsOpen(false);
+        closeDateModal();
+    }
+
+    const onSubmit = (event) => {
+        event.preventDefault();
+        setFormSubmitted(true);
+
+        const difference = differenceInSeconds(formValues.end, formValues.start);
+
+        // Si la fecha final es anterior a la fecha inicial, la diferencia es negativa.
+        if (isNaN(difference) || difference <= 0) {
+            Swal.fire('Fechas incorrectas', 'Revisar las fechas ingresadas', 'error');
+            return;
+        }
+
+        if (formValues.title.length <= 0) return;
+
+        console.log(formValues);
+
+        // TODO: 
+        // cerrar modal
+        // Remover errores en pantalla
+
+
     }
 
     return (
         <Modal
-            isOpen={isOpen}
+            isOpen={isDateModalOpen}
             onRequestClose={onCloseModal}
             style={customStyles}
             className="modal"
@@ -57,7 +100,7 @@ export const CalendarModal = () => {
         >
             <h1> Nuevo evento </h1>
             <hr />
-            <form className="container">
+            <form className="container" onSubmit={onSubmit}>
 
                 <div className="form-group mb-2">
                     <label>Fecha y hora inicio</label>
@@ -66,6 +109,9 @@ export const CalendarModal = () => {
                         className='form-control'
                         onChange={(event) => onDateChanged(event, 'start')}
                         dateFormat="Pp"
+                        showTimeSelect
+                        locale='es'
+                        timeCaption='Hora'
                     />
                 </div>
 
@@ -77,6 +123,9 @@ export const CalendarModal = () => {
                         className='form-control'
                         onChange={(event) => onDateChanged(event, 'end')}
                         dateFormat="Pp"
+                        showTimeSelect
+                        locale='es'
+                        timeCaption='Hora'
                     />
                 </div>
 
@@ -85,7 +134,7 @@ export const CalendarModal = () => {
                     <label>Titulo y notas</label>
                     <input
                         type="text"
-                        className="form-control"
+                        className={`form-control ${titleClass}`}
                         placeholder="Título del evento"
                         name="title"
                         autoComplete="off"
