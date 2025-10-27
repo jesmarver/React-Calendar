@@ -66,8 +66,6 @@ export const CalendarPage = () => {
                 }}
                 onDoubleClickEvent={onDoubleClick}
                 onSelectEvent={onSelect}
-
-
             />
             <CalendarModal />
             <FabAddNew />
