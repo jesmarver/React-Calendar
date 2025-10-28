@@ -1,14 +1,16 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { LoginPage } from "./auth";
 import { CalendarPage } from "./calendar"
-import { AuthenticatedRoute } from "./components";
+import { AuthenticatedRoute, NotAuthenticatedRoute } from "./components";
 
 
 
 export const appRouter = createBrowserRouter([
     {
         path: "/auth/*",
-        element: <LoginPage />
+        element: <NotAuthenticatedRoute>
+            <LoginPage />
+        </NotAuthenticatedRoute>
     },
     {
         path: '/',

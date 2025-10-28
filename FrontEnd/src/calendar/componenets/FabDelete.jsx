@@ -2,13 +2,11 @@ import { useCalendarStore, useUiStore } from '../../hooks';
 
 export const FabDelete = () => {
 
-    const { startDeletingEvent, hasEventSelected } = useCalendarStore();
+    const { startDeletingEvent, hasEventSelected, activeEvent } = useCalendarStore();
     const { isDateModalOpen } = useUiStore();
 
-    console.log({ isDateModalOpen });
-
     const handleDelete = () => {
-        startDeletingEvent();
+        startDeletingEvent(activeEvent);
 
     }
 
